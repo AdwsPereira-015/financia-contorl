@@ -1,6 +1,8 @@
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "next/navigation"; //  importa o hook de navegação
+import Input from "../Input";
 
 const registerSchema = z.object({
   name: z.string().min(1, "Deve conter o nome"),
@@ -9,7 +11,13 @@ const registerSchema = z.object({
 });
 
 export function RegisterForm({ isLogin }) {
-  const form = useForm({
+  const router = useRouter(); //  inicializa o router
+
+  const {
+    control,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
     resolver: zodResolver(registerSchema),
     defaultValues: {
       name: "",
@@ -19,14 +27,19 @@ export function RegisterForm({ isLogin }) {
     mode: "onChange",
   });
 
-  const onSubmit = (data) => {
+  const onSubmit = handleSubmit(async (data) => {
     console.log("Dados enviados:", data);
-    // aqui você pode redirecionar ou chamar API
-  };
+
+    // aqui você poderia chamar uma API para salvar o usuário, ex:
+    // await fetch("/api/register", { method: "POST", body: JSON.stringify(data) });
+
+    // redireciona para a home
+    router.push("");
+  });
 
   return (
     <form
-      onSubmit={form.handleSubmit(onSubmit)}
+      onSubmit={onSubmit}
       className={`absolute top-0 left-0 w-full space-y-5 transition-all duration-500 ${
         isLogin ? "-translate-x-full opacity-0" : "translate-x-0 opacity-100"
       }`}
@@ -35,23 +48,15 @@ export function RegisterForm({ isLogin }) {
       <div className="relative">
         <label className="block text-sm text-gray-400 mb-1">Nome</label>
         <Controller
-          control={form.control}
+          control={control}
           name="name"
           render={({ field }) => (
-            <input
-              placeholder="Seu nome"
-              className={`w-full px-4 py-2 bg-gray-800 text-white rounded-md placeholder-gray-500 focus:outline-none focus:ring-1 transition ${
-                form.formState.errors.name
-                  ? "border border-red-500 focus:ring-red-500"
-                  : "focus:ring-indigo-500"
-              }`}
-              {...field}
-            />
+            <Input {...field} placeholder="Seu nome" errors={errors.name?.message} />
           )}
         />
-        {form.formState.errors.name && (
+        {errors.name && (
           <p className="absolute left-0 bottom-[-24px] text-red-500 text-sm">
-            {form.formState.errors.name.message}
+            {errors.name?.message}
           </p>
         )}
       </div>
@@ -60,24 +65,15 @@ export function RegisterForm({ isLogin }) {
       <div className="relative">
         <label className="block text-sm text-gray-400 mb-1">Email</label>
         <Controller
-          control={form.control}
+          control={control}
           name="email"
           render={({ field }) => (
-            <input
-              type="email"
-              placeholder="Digite seu email"
-              className={`w-full px-4 py-2 bg-gray-800 text-white rounded-md placeholder-gray-500 focus:outline-none focus:ring-1 transition ${
-                form.formState.errors.email
-                  ? "border border-red-500 focus:ring-red-500"
-                  : "focus:ring-indigo-500"
-              }`}
-              {...field}
-            />
+            <Input {...field} type="email" placeholder="E-mail" errors={errors.email?.message} />
           )}
         />
-        {form.formState.errors.email && (
+        {errors.email && (
           <p className="absolute left-0 bottom-[-24px] text-red-500 text-sm">
-            {form.formState.errors.email.message}
+            {errors.email?.message}
           </p>
         )}
       </div>
@@ -86,24 +82,20 @@ export function RegisterForm({ isLogin }) {
       <div className="relative">
         <label className="block text-sm text-gray-400 mb-1">Senha</label>
         <Controller
-          control={form.control}
+          control={control}
           name="password"
           render={({ field }) => (
-            <input
-              type="password"
-              placeholder="Digite sua senha"
-              className={`w-full px-4 py-2 bg-gray-800 text-white rounded-md placeholder-gray-500 focus:outline-none focus:ring-1 transition ${
-                form.formState.errors.password
-                  ? "border border-red-500 focus:ring-red-500"
-                  : "focus:ring-indigo-500"
-              }`}
+            <Input
               {...field}
+              type="password"
+              placeholder="Senha"
+              errors={errors.password?.message}
             />
           )}
         />
-        {form.formState.errors.password && (
+        {errors.password && (
           <p className="absolute left-0 bottom-[-24px] text-red-500 text-sm">
-            {form.formState.errors.password.message}
+            {errors.password?.message}
           </p>
         )}
       </div>
